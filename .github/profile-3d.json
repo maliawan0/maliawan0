@@ -1,0 +1,11 @@
+{
+  "type": "normal",
+  "fileName": "profile-night-city.svg",
+  "backgroundColor": "#10143A",
+  "foregroundColor": "#FFF1D6",
+  "strongColor": "#FFB7CE",
+  "weakColor": "#8E86C4",
+  "radarColor": "#BDEBFF",
+  "growingAnimation": true,
+  "contribColors": ["#1F2459", "#4A3F98", "#9C7BFF", "#F2709C", "#FFD98A"]
+}
