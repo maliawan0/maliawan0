@@ -25,7 +25,7 @@ My final-year project trained diffusion models to sharpen low-resolution medical
 
 ## Stack
 
-<img src="assets/stack.svg" width="100%" alt="A rotating 3D model of my stack in five layers. Interface: React, Next.js, TypeScript, Tailwind CSS, React Native. API: FastAPI, Rails, Go, Node.js, WebSockets. Intelligence: PyTorch, diffusion models, RAG, LLM gateways, MCP. Data and queues: PostgreSQL, Redis, MongoDB, Celery, SQS. Cloud: AWS ECS Fargate, Terraform, Docker, GitHub Actions.">
+<img src="assets/stack.svg" width="100%" height="423" alt="A rotating 3D model of my stack in five layers. Interface: React, Next.js, TypeScript, Tailwind CSS, React Native. API: FastAPI, Rails, Go, Node.js, WebSockets. Intelligence: PyTorch, diffusion models, RAG, LLM gateways, MCP. Data and queues: PostgreSQL, Redis, MongoDB, Celery, SQS. Cloud: AWS ECS Fargate, Terraform, Docker, GitHub Actions.">
 
 <details>
 <summary><b>Everything in each layer</b></summary>
