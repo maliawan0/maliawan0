@@ -51,7 +51,7 @@ My final-year project trained diffusion models to sharpen low-resolution medical
 Four bodies of work. Each card opens.
 
 <details>
-<summary><a name="diffusion"><img src="assets/card-diffusion.svg" width="96%" align="middle" alt="Diffusion models for medical imaging. A time-conditioned U-Net that rebuilds sharp 512 by 512 scans from noise."></a></summary>
+<summary><a name="diffusion"><img src="assets/card-diffusion.svg" width="93%" align="middle" alt="Diffusion models for medical imaging. A time-conditioned U-Net that rebuilds sharp 512 by 512 scans from noise."></a></summary>
 
 <br>
 
@@ -63,7 +63,7 @@ Four bodies of work. Each card opens.
 </details>
 
 <details>
-<summary><a name="products"><img src="assets/card-products.svg" width="96%" align="middle" alt="Products built end to end. Booking systems, APIs and research tools, from schema to shipped UI."></a></summary>
+<summary><a name="products"><img src="assets/card-products.svg" width="93%" align="middle" alt="Products built end to end. Booking systems, APIs and research tools, from schema to shipped UI."></a></summary>
 
 <br>
 
@@ -79,7 +79,7 @@ Four bodies of work. Each card opens.
 </details>
 
 <details>
-<summary><a name="production"><img src="assets/card-production.svg" width="96%" align="middle" alt="AI systems in production. Multi-tenant AI platforms, an LLM gateway and pricing pipelines on AWS."></a></summary>
+<summary><a name="production"><img src="assets/card-production.svg" width="93%" align="middle" alt="AI systems in production. Multi-tenant AI platforms, an LLM gateway and pricing pipelines on AWS."></a></summary>
 
 <br>
 
@@ -94,7 +94,7 @@ This is my day job, so the repositories are private. What I worked on there:
 </details>
 
 <details>
-<summary><a name="search"><img src="assets/card-search.svg" width="96%" align="middle" alt="Search, data mining and ML. A-star pathfinding, alpha-beta pruning, classifiers and clustering on real data."></a></summary>
+<summary><a name="search"><img src="assets/card-search.svg" width="93%" align="middle" alt="Search, data mining and ML. A-star pathfinding, alpha-beta pruning, classifiers and clustering on real data."></a></summary>
 
 <br>
 

@@ -3,24 +3,67 @@
 // a collapsed section in the README.
 
 import {
-  P, SANS, EASE_OUT, EASE_SINE, REDUCED, TWINKLE_CSS, n, rng, rad, stars, svgOpen, spinSolid, icosahedron,
+  P, SANS, EASE_OUT, EASE_SINE, REDUCED, TWINKLE_CSS, n, rng, rad, stars, spinSolid, icosahedron,
 } from './lib.mjs';
 
-const W = 1280;
-const H = 240;
+// A card has two layouts and picks one from its own width, because a README
+// cannot: the same <img> is about 790 px wide on a desktop and 270 px on a
+// phone, and one drawing scaled to both leaves the phone with 4 px text.
+//
+// So the root <svg> has no viewBox and no size of its own. The README gives the
+// image a percentage width only, and an image with no proportions is 150 px
+// tall in every browser, so the card is always (some width) x 150. A media
+// query inside shows the layout that fits: scene beside the text, or above it.
+// Two things that do not work: a height attribute (GitHub turns it into
+// max-height with height:auto) and a pixel size on the root (Chrome then
+// stretches the drawing like a photo).
+const W = 1280; // wide layout, in drawing units; 244 high is 150 px at 787 px wide
+const H = 244;
+const NW = 272; // narrow layout, in CSS pixels: a card on a 375 px phone
+const NH = 150;
+const NARROW_BELOW = 560; // card width in px where the layouts swap
 
-function card({ name, title, line, desc, seed, scene, css = '', defs = '' }) {
-  const svg =
-    svgOpen(W, H, title, desc) +
-    `<defs><clipPath id="frame"><rect width="${W}" height="${H}" rx="22"/></clipPath>` +
-    `<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070A24"/><stop offset="1" stop-color="#15184A"/></linearGradient>${defs}</defs>` +
-    `<style>${REDUCED}${TWINKLE_CSS}${css}</style>` +
-    `<g clip-path="url(#frame)"><rect width="${W}" height="${H}" fill="url(#bg)"/>` +
+/**
+ * box: the scene's bounds [x, y, w, h] inside its 360 x 240 drawing, used to
+ * centre it in the narrow layout. lines: the description, split in two for the
+ * narrow layout. narrowTitle: the title split into lines, when a phone needs it.
+ */
+function card({ name, title, narrowTitle = [title], lines, desc, seed, scene, box, css = '', defs = '' }) {
+  const text = `font-family="${SANS}" fill="${P.moon}"`;
+
+  const wide =
+    `<svg class="wide" viewBox="0 0 ${W} ${H}" width="100%" height="100%">` +
     stars(rng(seed), 46, 360, 10, W - 14, H - 10, 0.3) +
-    scene +
-    `<g font-family="${SANS}" fill="${P.moon}"><text x="384" y="112" font-size="40" font-weight="700">${title}</text>` +
-    `<text x="384" y="156" font-size="23" opacity=".8">${line}</text></g></g>` +
-    `<rect x=".75" y=".75" width="${W - 1.5}" height="${H - 1.5}" rx="21.5" fill="none" stroke="${P.moon}" stroke-opacity=".16" stroke-width="1.5"/></svg>`;
+    `<g transform="translate(0,${(H - 240) / 2})">${scene}</g>` +
+    `<g ${text}><text x="384" y="114" font-size="40" font-weight="700">${title}</text>` +
+    `<text x="384" y="158" font-size="23" opacity=".8">${lines.join(' ')}</text></g></svg>`;
+
+  const top = 9;
+  const extra = (narrowTitle.length - 1) * 18.5;
+  const sceneH = NH - 74 - extra;
+  const [bx, by, bw, bh] = box;
+  const s = Math.min(sceneH / bh, (NW - 24) / bw);
+  const titleY = top + sceneH + 21;
+  const lineY = titleY + extra + 17.5;
+  const narrow =
+    `<svg class="narrow" viewBox="0 0 ${NW} ${NH}" width="100%" height="100%">` +
+    `<g transform="scale(.6)">${stars(rng(seed + 1), 16, 12, 12, (NW - 8) / 0.6, (top + sceneH) / 0.6, 0.3)}</g>` +
+    `<g transform="translate(${n(NW / 2 - (bx + bw / 2) * s, 2)},${n(top + (sceneH - bh * s) / 2 - by * s, 2)}) scale(${n(s, 4)})">${scene}</g>` +
+    `<g ${text} text-anchor="middle">` +
+    narrowTitle.map((l, i) => `<text x="${NW / 2}" y="${n(titleY + i * 18.5)}" font-size="15" font-weight="700">${l}</text>`).join('') +
+    lines.map((l, i) => `<text x="${NW / 2}" y="${n(lineY + i * 14.5)}" font-size="11" opacity=".82">${l}</text>`).join('') +
+    `</g></svg>`;
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-labelledby="t d">` +
+    `<title id="t">${title}</title><desc id="d">${desc}</desc>` +
+    `<defs><clipPath id="frame"><rect width="100%" height="100%" rx="14"/></clipPath>` +
+    `<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#070A24"/><stop offset="1" stop-color="#15184A"/></linearGradient>${defs}</defs>` +
+    `<style>${REDUCED}${TWINKLE_CSS}${css}` +
+    `.narrow{display:none}@media (max-width:${NARROW_BELOW - 1}px){.wide,.lbl{display:none}.narrow{display:inline}}</style>` +
+    `<g clip-path="url(#frame)"><rect width="100%" height="100%" fill="url(#bg)"/>${wide}${narrow}` +
+    // Drawn 3 px wide on the edge and clipped by the frame, which leaves 1.5 px.
+    `<rect width="100%" height="100%" rx="14" fill="none" stroke="${P.moon}" stroke-opacity=".16" stroke-width="3"/></g></svg>`;
   return { [`card-${name}.svg`]: svg };
 }
 
@@ -100,13 +143,14 @@ function diffusion() {
     .map(([x, y, sx, sy]) => `M${x - 6 * sx},${y - 6 * sy + b * sy}v${-b * sy}h${b * sx}`)
     .join('');
   const scene =
-    `<g transform="translate(${x0},${y0})"><clipPath id="scan"><rect width="${size}" height="${size}" rx="6"/></clipPath>` +
+    `<g transform="translate(${x0},${y0})">` +
     `<g clip-path="url(#scan)"><g>${mosaic(16, size, 1, rand)}</g><g class="boil">${mosaic(16, size, 1, rand)}</g>` +
     `<g class="f1">${mosaic(16, size, 0.5, rand)}</g><g class="f2">${mosaic(16, size, 0, rand)}</g>` +
     `<g class="f3">${mosaic(32, size, 0, rand)}</g><g class="f4">${crisp}</g>` +
     `<rect class="sweep" y="-3" width="${size}" height="3" fill="${P.comet}"/></g>` +
     `<path d="${brackets}" fill="none" stroke="${P.moon}" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/></g>` +
-    label('l0', 'pure noise') + label('l1', 'denoising') + label('l2', '512 × 512');
+    // The caption is too small to read on a phone, so the narrow layout drops it.
+    `<g class="lbl">${label('l0', 'pure noise')}${label('l1', 'denoising')}${label('l2', '512 × 512')}</g>`;
   const css =
     `.boil{animation:boil .32s step-end infinite}@keyframes boil{0%{opacity:1}50%{opacity:0}}` +
     `.f1{animation:f1 8s step-end infinite}@keyframes f1{0%{opacity:0}15%{opacity:1}94%{opacity:0}}` +
@@ -120,11 +164,14 @@ function diffusion() {
   return card({
     name: 'diffusion',
     title: 'Diffusion models for medical imaging',
-    line: 'A time-conditioned U-Net that rebuilds sharp 512 × 512 scans from noise.',
+    narrowTitle: ['Diffusion models', 'for medical imaging'],
+    lines: ['A time-conditioned U-Net that rebuilds', 'sharp 512 × 512 scans from noise.'],
     desc: 'Animation: a square of random noise is denoised step by step until a sharp cross-section scan appears.',
     seed: 11,
     scene,
+    box: [x0 - 8, y0 - 8, size + 16, size + 16],
     css,
+    defs: `<clipPath id="scan"><rect width="${size}" height="${size}" rx="6"/></clipPath>`,
   });
 }
 
@@ -207,10 +254,11 @@ function products() {
   return card({
     name: 'products',
     title: 'Products built end to end',
-    line: 'Booking systems, APIs and research tools, from schema to shipped UI.',
+    lines: ['Booking systems, APIs and research tools,', 'from schema to shipped UI.'],
     desc: 'Animation: a cursor picks three seats on a cinema seat map, presses Book, and the seats are confirmed.',
     seed: 23,
     scene,
+    box: [wx - 2, wy - 2, ww + 4, wh + 12],
     css,
   });
 }
@@ -261,10 +309,11 @@ function production() {
   return card({
     name: 'production',
     title: 'AI systems in production',
-    line: 'Multi-tenant AI platforms, an LLM gateway and pricing pipelines on AWS.',
+    lines: ['Multi-tenant AI platforms, an LLM gateway', 'and pricing pipelines on AWS.'],
     desc: 'Animation: jobs leave a queue on a conveyor, pass under a spinning gem that labels them, then through a shield that checks each one.',
     seed: 37,
     scene,
+    box: [10, 44, 338, 130],
     css,
     defs: `<radialGradient id="mg"><stop offset="0" stop-color="#9C7BFF" stop-opacity=".7"/><stop offset="1" stop-color="#9C7BFF" stop-opacity="0"/></radialGradient>`,
   });
@@ -357,10 +406,11 @@ function search() {
   return card({
     name: 'search',
     title: 'Search, data mining and ML',
-    line: 'A* pathfinding, alpha-beta pruning, classifiers and clustering on real data.',
+    lines: ['A* pathfinding, alpha-beta pruning,', 'classifiers and clustering on real data.'],
     desc: `Animation: an A* search explores a grid of ${rows} by ${cols} cells and draws the shortest route around two walls.`,
     seed: 41,
     scene,
+    box: [ox - 4, oy - 4, cols * pitch + 5, rows * pitch + 5],
     css,
   });
 }
